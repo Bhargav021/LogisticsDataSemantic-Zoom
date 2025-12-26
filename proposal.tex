@@ -1,0 +1,284 @@
+% This is proposal.tex, a template for DSCI 554 proposals
+% Version 1.00 of 2025/09/21
+
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{markdown}
+\usepackage{comment}
+\usepackage{lipsum}
+\usepackage{hyperref}
+
+\usepackage{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+
+\geometry{margin=1in}
+
+\newcommand{\firstcomment}[1]{\textcolor{blue}{First: #1}}
+\newcommand{\secondcomment}[1]{\textcolor{blue}{Second: #1}}
+\newcommand{\thirdcomment}[1]{\textcolor{blue}{Third: #1}}
+\newcommand{\fourthicomment}[1]{\textcolor{blue}{Fourth: #1}}
+
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\paragraph}{\itshape}{\bfseries}{}{}
+\makeatother
+
+\begin{document}
+
+\title{Dynamic Multi-Scale Abstraction: A Semantic Zooming Framework for High-Density Supply Chain Networks}
+
+\author{Songmao Li\inst{1} \and 
+Kaixuan Qu\inst{1} \and
+Kara Sun\inst{1} \and
+Bhargav Limbasia\inst{1}}
+
+\institute{University of Southern California, CA, USA \\
+\email{\{songmaol,kaixuanq,karasun,blimbasi\}@usc.edu}}
+
+\maketitle
+
+\keywords{Semantic Zooming \and Edge Bundling \and Supply Chain Analytics \and Multi-Scale Visualization \and Deck.gl \and Vue.js}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Aims}
+
+\paragraph{Aim 1.}
+Create an interactive multi-scale dashboard that visualizes supply chain flows across the United States, implementing \textbf{Semantic Zooming} to dynamically adapt visual representations based on user focus level.
+
+\paragraph{Aim 2.}
+Develop a \textbf{Skeleton-Based Edge Bundling (SBEB)} algorithm to reduce the ``Hairball Effect'' in dense flow networks, enabling analysts to perceive macro-level distribution patterns without visual clutter.
+
+\paragraph{Aim 3.}
+Design linked analytical views---\textbf{Flow Maps}, \textbf{Density Hexagons}, and \textbf{Inventory Sunbursts}---that communicate bottlenecks, demand hotspots, and stock imbalances through intuitive visual grammar.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Significance}
+
+Global supply chains generate vast quantities of data---orders, inventory, transportation events---but decision makers struggle to see how these elements connect. Visualization transforms these abstract data into an intuitive picture of movement and constraint. Through clear visual grammar, it becomes possible to:
+
+\begin{itemize}
+    \item Observe system-wide flow structures at a glance.
+    \item Detect distribution inefficiencies (e.g., cross-country routing anomalies).
+    \item Understand proportional relationships between warehouses and demand regions.
+    \item Communicate complexity to both technical analysts and business stakeholders.
+\end{itemize}
+
+\noindent This project emphasizes the \textbf{communicative power of visualization} rather than algorithmic optimization. By implementing semantic zooming and edge bundling---techniques proven in graph visualization research but rarely applied to logistics---we bridge the gap between academic innovation and practical supply chain management.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Innovation}
+
+Our innovations directly address the gaps identified in previous work:
+
+\paragraph{1. Semantic Zooming for Supply Chains (Closing Gap A)}
+While Elmqvist and Fekete~\cite{elmqvist2010hierarchical} established hierarchical aggregation for abstract graphs, and Bederson and Hollan~\cite{bederson1994pad} proposed semantic zooming for document navigation, \textbf{no prior work has applied semantic zooming to logistics flow data}. We implement a three-stage zoom protocol:
+\begin{itemize}
+    \item \textbf{Macro ($z < 6$)}: Bundled aggregate flows between warehouses and states
+    \item \textbf{Meso ($6 \leq z < 10$)}: HexagonLayer showing delivery density by geography
+    \item \textbf{Micro ($z \geq 10$)}: Sunburst charts for warehouse-level inventory breakdown
+\end{itemize}
+This protocol automatically adapts the visual encoding to the analyst's current task granularity.
+
+\paragraph{2. Skeleton-Based Edge Bundling for Logistics (Closing Gap B)}
+Prior edge bundling research~\cite{holten2006hierarchical,ersoy2011skeleton} focused on abstract graph visualization. We adapt SBEB specifically for geospatial logistics networks, adding:
+\begin{itemize}
+    \item \textbf{Directional constraints} to prevent unrealistic route detours
+    \item \textbf{Short-distance exclusions} for regional flows (e.g., TX$\rightarrow$LA)
+    \item \textbf{Web Worker offloading} for responsive 60 FPS interaction
+\end{itemize}
+
+\paragraph{3. Hierarchical Sunburst for Inventory (Closing Gap C)}
+Commercial dashboards~\cite{gooddata2025dashboards} typically show inventory as flat bar charts. We use \textbf{D3.js hierarchical sunbursts} with 3-level category drill-down, enabling analysts to see both total stock and category proportions in a single view.
+
+\paragraph{4. Linked Multi-View Coordination (Closing Gap D)}
+Building on Basole et al.'s~\cite{basole2017visual} cognitive fit theory, our views are tightly coordinated:
+\begin{itemize}
+    \item Click a flow line $\rightarrow$ sidebar shows order details, category breakdown
+    \item Filter by category $\rightarrow$ all views update simultaneously
+    \item Hover hexagon $\rightarrow$ tooltip shows demand metrics for that region
+\end{itemize}
+
+\paragraph{5. Open-Source WebGL Implementation}
+Unlike closed commercial platforms (Sourcemap, RiskMethods), our Vue 3 + Deck.gl implementation is \textbf{fully open-source} and runs entirely in the browser without backend dependencies.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Approach}
+
+\subsection{System Architecture}
+
+We built a single-page Vue 3 application with the following technology stack:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+\textbf{Layer} & \textbf{Technology} \\
+\midrule
+Framework & Vue 3 (Composition API) \\
+Geospatial & Deck.gl (PathLayer, ArcLayer, HexagonLayer, ScatterplotLayer) \\
+Base Map & Mapbox GL JS (dark theme) \\
+Charts & D3.js (Sunburst, hierarchical layouts) \\
+Styling & Bootstrap 5 \\
+Build & Vite \\
+Deployment & GitHub Pages \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Data}
+
+Our primary dataset consists of \textbf{51,371 e-commerce order records} from July 2025, sourced from a US-based logistics provider. Each record includes:
+\begin{itemize}
+    \item Coordinates (shipper and destination lat/lon)
+    \item Volume (quantity, USD value)
+    \item Product taxonomy (3-level categories)
+    \item Geographic identifiers (origin/destination states)
+\end{itemize}
+
+Raw coordinates cluster into \textbf{four fulfillment centers}: California (52.7\%), New Jersey (33.3\%), Texas (8.4\%), and Illinois (5.6\%).
+
+To reduce visual clutter, we aggregate orders into \textbf{202 warehouse-to-state flows}, preserving route semantics while enabling drill-down to original order details.
+
+Supporting datasets include:
+\begin{itemize}
+    \item \textbf{Inventory Data}: 4,000+ SKUs with 3-level category hierarchies
+    \item \textbf{Inbound Cargo}: Import flows from international ports
+\end{itemize}
+
+\subsection{Visualization Components}
+
+\begin{enumerate}
+    \item \textbf{Flow Map (Bundled Arcs)}: SBEB-bundled paths with width proportional to order count, colored by source warehouse.
+    \item \textbf{Density Hexagons}: Deck.gl HexagonLayer with height encoding delivery volume, color encoding dominant category.
+    \item \textbf{Warehouse Sunburst}: D3.js radial tree showing inventory breakdown by category hierarchy.
+    \item \textbf{Flow Detail Sidebar}: Click-triggered panel with route summary, order statistics, and category distribution.
+    \item \textbf{Import Sidebar}: Inbound cargo details from international origins.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Previous Work}
+
+\paragraph{Foundations of Supply Chain Visualization.}
+MacCarthy et al.~\cite{maccarthy2022mapping} established a fundamental framework for supply chain mapping, defining hierarchical taxonomies from facility-level to sector-level network diagrams. Lou et al.~\cite{lou2022supply} conducted a comprehensive PRISMA-based review identifying visualization as critical for supply chain decision-making, noting its role in reducing cognitive load.
+
+\paragraph{Interactive Dashboard Evolution.}
+Basole et al.~\cite{basole2017visual} pioneered visual analytics for supply network management through an interactive prototype combining multiple linked views with cognitive fit theory. Commercial platforms like Power BI and Tableau provide drag-and-drop interfaces~\cite{gooddata2025dashboards,yalantis2023logistics}.
+
+\paragraph{Geospatial and Network Visualization.}
+ArcGIS Knowledge~\cite{esri2024arcgis} enables supply chain network visualization combining spatial context with relationship mapping. Duarte et al.~\cite{duarte2021visualizing} proposed methods for visualizing spatial economic supply chains using Input-Output tables mapped geographically.
+
+\paragraph{Edge Bundling and Clutter Reduction.}
+Holten~\cite{holten2006hierarchical} introduced Hierarchical Edge Bundling (HEB) for adjacency visualization. Ersoy et al.~\cite{ersoy2011skeleton} developed Skeleton-Based Edge Bundling using distance fields and 2D skeletonization for organic bundle structures.
+
+\paragraph{Semantic Zooming.}
+Bederson and Hollan~\cite{bederson1994pad} proposed semantic zooming in Pad++, where objects alter representation based on available screen space. Elmqvist and Fekete~\cite{elmqvist2010hierarchical} established foundational models for hierarchical aggregation with drill-down, roll-up, and coupled zoom interactions.
+
+\vspace{1em}
+\noindent\textbf{Research Gaps Identified:}
+
+\begin{center}
+\begin{tabular}{cp{10cm}}
+\toprule
+\textbf{Gap} & \textbf{Description} \\
+\midrule
+A & Semantic zooming has been applied to documents and abstract graphs, but \textbf{not to geospatial logistics networks}. \\
+B & Edge bundling research focuses on general graph visualization; \textbf{no logistics-specific adaptations} exist for handling directional constraints and regional flows. \\
+C & Commercial dashboards use flat charts for inventory; \textbf{hierarchical category visualization} is underexplored. \\
+D & Most supply chain tools are \textbf{closed-source commercial platforms} inaccessible to researchers and small organizations. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Proposed Work (Implemented)}
+
+We implemented a fully functional multi-scale dashboard deployed at \url{https://dsci-554.github.io/project-team11/}. Key features:
+
+\begin{itemize}
+    \item \textbf{Animated Origin--Destination Flows}: Bundled arcs with variable stroke width showing order counts. Click reveals route statistics.
+    \item \textbf{Hierarchical Sunburst Charts}: D3.js sunburst visualizing inventory by 3-level category hierarchy (e.g., Apparel $\rightarrow$ Clothing $\rightarrow$ Shirts).
+    \item \textbf{Hexagonal Density Layer}: Deck.gl HexagonLayer with adjustable elevation scale for delivery concentration analysis.
+    \item \textbf{Warehouse Filtering}: Toggle warehouses (CA, NJ, TX, IL) to isolate distribution patterns.
+    \item \textbf{Category Filtering}: Filter flows by product category to focus analysis.
+    \item \textbf{Inbound Cargo Map}: Visualize import flows from international ports to domestic warehouses.
+\end{itemize}
+
+\vspace{1em}
+\noindent\textbf{Table 1. Group Members and Contributions}
+\vspace{0.5em}
+
+\begin{tabular}{|p{4cm}|p{9cm}|}
+\hline
+\textbf{Name} & \textbf{Role / Contribution} \\
+\hline
+Songmao Li & Vue implementation, SBEB algorithm, data engineering, semantic zoom protocol \\
+\hline
+Kaixuan Qu & Paper writing, semantic zooming research, sunburst chart design \\
+\hline
+Kara Sun & Related work research, code integration, presentation design \\
+\hline
+Bhargav Limbasia & HexagonLayer implementation, Deck.gl integration, methodology documentation \\
+\hline
+\end{tabular}
+
+\vspace{1em}
+\noindent\textbf{Table 2. Project Milestones (Completed)}
+\vspace{0.5em}
+
+\begin{tabular}{|p{2.5cm}|p{6cm}|p{4.5cm}|}
+\hline
+\textbf{Date} & \textbf{Completed Tasks} & \textbf{Deliverable} \\
+\hline
+Sept. 23 & Team formation, topic brainstorming & Proposal submitted \\
+\hline
+Oct. 15 & Data acquisition (51K orders), Vue project setup & GitHub repository created \\
+\hline
+Oct. 29 & SBEB algorithm prototype, basic Deck.gl integration & Working flow map \\
+\hline
+Nov. 15 & Semantic zoom protocol, sunburst charts, sidebars & Multi-view dashboard \\
+\hline
+Nov. 29 & GitHub Pages deployment, performance optimization & Live demo online \\
+\hline
+Dec. 1 & Paper finalization, video recording & Video submitted \\
+\hline
+Dec. 3 & Presentation delivery & Project complete \\
+\hline
+\end{tabular}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Collaboration Plan}
+
+Main artifacts produced:
+\begin{enumerate}
+    \item \emph{Project Proposal} -- This document
+    \item \emph{Interactive Dashboard} -- Vue 3 + Deck.gl application
+    \item \emph{Research Paper} -- LNCS format, 5 pages
+    \item \emph{Demo Video} -- YouTube, $<$2 minutes
+    \item \emph{Presentation} -- Google Slides, 5 minutes
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{gantt.png}
+    \caption{Gantt chart illustrating project timeline.}
+    \label{fig:gantt}
+\end{figure}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion}
+
+We successfully implemented a multi-scale semantic abstraction framework for supply chain visualization. By adapting semantic zooming and skeleton-based edge bundling---techniques previously confined to abstract graph research---to geospatial logistics networks, we bridge a significant gap between academic innovation and practical supply chain management. The open-source implementation demonstrates that sophisticated visualization techniques can run efficiently in the browser, making them accessible to researchers and organizations without enterprise software budgets.
+
+%
+% ---- Bibliography ----
+%
+\bibliographystyle{splncs04}
+\bibliography{proposal-references}
+
+\end{document}
+
